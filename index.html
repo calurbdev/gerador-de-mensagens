@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Mensagem PJe - TJMA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a5276;
+            --secondary-color: #2980b9;
+            --accent-color: #3498db;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --sidebar-width: 250px;
+            --header-height: 60px;
+            --transition-speed: 0.3s;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            height: 100vh;
+            overflow: hidden;
+        }
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--primary-color);
+            color: white;
+            transition: width var(--transition-speed);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+        .sidebar-header i {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        .sidebar-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .sidebar-menu {
+            flex-grow: 1;
+            padding: 20px 0;
+        }
+        .menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed);
+            display: flex;
+            align-items: center;
+        }
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .menu-item.active {
+            background-color: var(--accent-color);
+            border-left: 4px solid white;
+        }
+        .menu-item i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+        }
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .header {
+            height: var(--header-height);
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 10;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--dark-color);
+            margin-right: 15px;
+            cursor: pointer;
+        }
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        /* Content Area */
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .tabs-container {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        .tabs-header {
+            display: flex;
+            background-color: var(--light-color);
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+        }
+        .tab-button {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--dark-color);
+            transition: all var(--transition-speed);
+            white-space: nowrap;
+            position: relative;
+        }
+        .tab-button:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .tab-button.active {
+            color: var(--accent-color);
+            background-color: white;
+        }
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--accent-color);
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color var(--transition-speed);
+        }
+        .form-control:focus {
+            border-color: var(--accent-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        .checkbox-group {
+            display: flex;
+            margin-top: 5px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+        }
+        .checkbox-item input {
+            margin-right: 8px;
+        }
+        /* Editor */
+        .editor-container {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .editor-toolbar {
+            background-color: var(--light-color);
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .editor-btn {
+            background: none;
+            border: none;
+            padding: 5px 10px;
+            margin-right: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+            color: var(--dark-color);
+            transition: background-color var(--transition-speed);
+        }
+        .editor-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .editor-content {
+            min-height: 150px;
+            padding: 15px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+        .editor-content:focus {
+            outline: none;
+        }
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn i {
+            margin-right: 8px;
+        }
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        /* Status Bar */
+        .status-bar {
+            margin-top: 20px;
+            padding: 10px 15px;
+            background-color: var(--light-color);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        .status-icon {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            transform: translateX(120%);
+            transition: transform var(--transition-speed);
+            z-index: 1000;
+            max-width: 350px;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+        .notification-icon {
+            margin-right: 15px;
+            font-size: 20px;
+        }
+        .notification.success .notification-icon {
+            color: var(--success-color);
+        }
+        .notification.error .notification-icon {
+            color: var(--danger-color);
+        }
+        .notification-content {
+            flex-grow: 1;
+        }
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .notification-message {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        .notification-close {
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: #95a5a6;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background-color: white;
+            border-radius: 5px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: modalFadeIn 0.3s;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #95a5a6;
+            cursor: pointer;
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100%;
+                z-index: 100;
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .header-title {
+                display: none;
+            }
+        }
+        /* Estilo para links no editor */
+        .editor-content a {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+        /* Dica de atalho */
+        .shortcut-hint {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        /* Novo estilo para o botão de exportação */
+        .export-btn {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        .export-btn:hover {
+            background-color: #e67e22;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-gavel"></i>
+                <h2>Sistema TJMA</h2>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" data-tab="servidor">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Servidor</span>
+                </div>
+                <div class="menu-item" data-tab="magistrado">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Magistrado</span>
+                </div>
+                <div class="menu-item" data-tab="advogado">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Advogado</span>
+                </div>
+                <div class="menu-item" data-tab="juizo">
+                    <i class="fas fa-landmark"></i>
+                    <span>Juízo Deprecante</span>
+                </div>
+                <div class="menu-item" data-tab="perfis">
+                    <i class="fas fa-users-cog"></i>
+                    <span>Outros Perfis</span>
+                </div>
+                <div class="menu-item" data-tab="processos">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Processos</span>
+                </div>
+                <div class="menu-item" data-tab="competencia">
+                    <i class="fas fa-sitemap"></i>
+                    <span>Competência</span>
+                </div>
+                <div class="menu-item" data-tab="ticketN3">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Ticket N3</span>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <p>Gerador de Mensagem PJe - TJMA v1.4</p>
+                <p>© 2025 - Todos os direitos reservados</p>
+            </div>
+        </div>
+        <div class="main-content">
+            <div class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="header-title">Gerador de Mensagem PJe - TJMA</h1>
+                </div>
+                <button class="btn export-btn" onclick="exportAllTemplates()">
+                    <i class="fas fa-file-export"></i> Exportar Modelos
+                </button>
+            </div>
+            <div class="content">
+                <div class="tabs-container">
+                    <div class="tabs-header">
+                        <button class="tab-button active" data-tab="servidor">Servidor</button>
+                        <button class="tab-button" data-tab="magistrado">Magistrado</button>
+                        <button class="tab-button" data-tab="advogado">Advogado</button>
+                        <button class="tab-button" data-tab="juizo">Juízo Deprecante</button>
+                        <button class="tab-button" data-tab="perfis">Outros Perfis</button>
+                        <button class="tab-button" data-tab="processos">Processos</button>
+                        <button class="tab-button" data-tab="competencia">Competência</button>
+                        <button class="tab-button" data-tab="ticketN3">Ticket N3</button>
+                    </div>
+
+                    <div id="servidor" class="tab-content active">
+                        <div class="form-group">
+                            <label for="srv-ticket">Número do Ticket (Opcional)</label>
+                            <input type="text" id="srv-ticket" class="form-control" placeholder="Digite o número do ticket">
+                            <div class="shortcut-hint">Pressione Ctrl+K para criar um link com o texto selecionado</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="srv-saudacao">Saudação</label>
+                            <select id="srv-saudacao" class="form-control">
+                                <option value="Prezado ou prezada">Prezado ou prezada</option>
+                                <option value="Prezado">Prezado</option>
+                                <option value="Prezada">Prezada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="srv-solicitante">Solicitante (Opcional)</label>
+                            <input type="text" id="srv-solicitante" class="form-control" placeholder="Digite o nome do solicitante">
+                        </div>
+                        <div class="form-group">
+                            <label for="srv-nome">Nome do Servidor</label>
+                            <input type="text" id="srv-nome" class="form-control" placeholder="Digite o nome do servidor">
+                        </div>
+                        <div class="form-group">
+                            <label for="srv-matricula">Matrícula</label>
+                            <input type="text" id="srv-matricula" class="form-control" placeholder="Digite a matrícula">
+                        </div>
+                        <div class="form-group">
+                            <label for="srv-unidade">Unidade</label>
+                            <input type="text" id="srv-unidade" class="form-control" placeholder="Digite a unidade">
+                        </div>
+                        <div class="form-group">
+                            <label for="srv-perfil">Perfil</label>
+                            <input type="text" id="srv-perfil" class="form-control" placeholder="Digite o perfil">
+                        </div>
+                        <div class="form-group">
+                            <label>Abrangência</label>
+                            <div class="checkbox-group">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="srv-grau1">
+                                    <label for="srv-grau1">1º Grau</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="srv-grau2">
+                                    <label for="srv-grau2">2º Grau</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="srv-assinatura">Assinatura</label>
+                            <select id="srv-assinatura" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Anderson Vale">Anderson Vale</option>
+                                <option value="Alexandre Penha">Alexandre Penha</option>
+                                <option value="Bruno Silva">Bruno Silva</option>
+                                <option value="Caio Batista">Caio Batista</option>
+                                <option value="Carlos Eduardo">Carlos Eduardo</option>
+                                <option value="Diego Leal">Diego Leal</option>
+                                <option value="Enoc Thyêgo">Enoc Thyêgo</option>
+                                <option value="Fábio Louzeiro">Fábio Louzeiro</option>
+                                <option value="Luan Pinheiro">Luan Pinheiro</option>
+                                <option value="Tamires Almeida">Tamires Almeida</option>
+                                <option value="Valmir Neto">Valmir Neto</option>
+                                <option value="Victor Diniz">Victor Diniz</option>
+                                <option value="Romario Silva">Romario Silva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem Gerada</label>
+                            <div class="editor-container">
+                                <div class="editor-toolbar">
+                                    <button class="editor-btn" id="srv-bold" title="Negrito"><i class="fas fa-bold"></i></button>
+                                    <button class="editor-btn" id="srv-italic" title="Itálico"><i class="fas fa-italic"></i></button>
+                                    <button class="editor-btn" id="srv-underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                                    <button class="editor-btn" id="srv-link" title="Inserir Link"><i class="fas fa-link"></i></button>
+                                    <button class="editor-btn" id="srv-ul" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                    <button class="editor-btn" id="srv-ol" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                </div>
+                                <div id="srv-mensagem" class="editor-content" contenteditable="true"></div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="generateSrvMessage()">
+                                <i class="fas fa-magic"></i> Gerar
+                            </button>
+                            <button class="btn btn-success" onclick="copySrvMessage()">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn btn-danger" onclick="clearSrvFields()">
+                                <i class="fas fa-trash-alt"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="magistrado" class="tab-content">
+                        <div class="form-group">
+                            <label for="mag-ticket">Número do Ticket (Opcional)</label>
+                            <input type="text" id="mag-ticket" class="form-control" placeholder="Digite o número do ticket">
+                            <div class="shortcut-hint">Pressione Ctrl+K para criar um link com o texto selecionado</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="mag-saudacao">Saudação</label>
+                            <select id="mag-saudacao" class="form-control">
+                                <option value="Prezado ou prezada">Prezado ou prezada</option>
+                                <option value="Prezado">Prezado</option>
+                                <option value="Prezada">Prezada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mag-solicitante">Solicitante (Opcional)</label>
+                            <input type="text" id="mag-solicitante" class="form-control" placeholder="Digite o nome do solicitante">
+                        </div>
+                        <div class="form-group">
+                            <label for="mag-documento">Documento</label>
+                            <input type="text" id="mag-documento" class="form-control" placeholder="Digite o documento">
+                        </div>
+                        <div class="form-group">
+                            <label for="mag-nome">Nome do Magistrado</label>
+                            <input type="text" id="mag-nome" class="form-control" placeholder="Digite o nome do magistrado">
+                        </div>
+                        <div class="form-group">
+                            <label for="mag-matricula">Matrícula</label>
+                            <input type="text" id="mag-matricula" class="form-control" placeholder="Digite a matrícula">
+                        </div>
+                        <div class="form-group">
+                            <label for="mag-unidade">Unidade</label>
+                            <input type="text" id="mag-unidade" class="form-control" placeholder="Digite a unidade">
+                        </div>
+                        <div class="form-group">
+                            <label>Abrangência</label>
+                            <div class="checkbox-group">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="mag-grau1">
+                                    <label for="mag-grau1">1º Grau</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="mag-grau2">
+                                    <label for="mag-grau2">2º Grau</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="mag-assinatura">Assinatura</label>
+                            <select id="mag-assinatura" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Anderson Vale">Anderson Vale</option>
+                                <option value="Alexandre Penha">Alexandre Penha</option>
+                                <option value="Bruno Silva">Bruno Silva</option>
+                                <option value="Caio Batista">Caio Batista</option>
+                                <option value="Carlos Eduardo">Carlos Eduardo</option>
+                                <option value="Diego Leal">Diego Leal</option>
+                                <option value="Enoc Thyêgo">Enoc Thyêgo</option>
+                                <option value="Fábio Louzeiro">Fábio Louzeiro</option>
+                                <option value="Luan Pinheiro">Luan Pinheiro</option>
+                                <option value="Tamires Almeida">Tamires Almeida</option>
+                                <option value="Valmir Neto">Valmir Neto</option>
+                                <option value="Victor Diniz">Victor Diniz</option>
+                                <option value="Romario Silva">Romario Silva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem Gerada</label>
+                            <div class="editor-container">
+                                <div class="editor-toolbar">
+                                    <button class="editor-btn" id="mag-bold" title="Negrito"><i class="fas fa-bold"></i></button>
+                                    <button class="editor-btn" id="mag-italic" title="Itálico"><i class="fas fa-italic"></i></button>
+                                    <button class="editor-btn" id="mag-underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                                    <button class="editor-btn" id="mag-link" title="Inserir Link"><i class="fas fa-link"></i></button>
+                                    <button class="editor-btn" id="mag-ul" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                    <button class="editor-btn" id="mag-ol" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                </div>
+                                <div id="mag-mensagem" class="editor-content" contenteditable="true"></div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="generateMagMessage()">
+                                <i class="fas fa-magic"></i> Gerar
+                            </button>
+                            <button class="btn btn-success" onclick="copyMagMessage()">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn btn-danger" onclick="clearMagFields()">
+                                <i class="fas fa-trash-alt"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="advogado" class="tab-content">
+                        <div class="form-group">
+                            <label for="law-ticket">Número do Ticket (Opcional)</label>
+                            <input type="text" id="law-ticket" class="form-control" placeholder="Digite o número do ticket">
+                            <div class="shortcut-hint">Pressione Ctrl+K para criar um link com o texto selecionado</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="law-subcategoria">Tipo de Orientação</label>
+                            <select id="law-subcategoria" class="form-control" onchange="updateLawyerForm()">
+                                <option value="">Selecione uma subcategoria...</option>
+                                <option value="cadastro">Cadastro Realizado</option>
+                                <option value="assinatura">Problemas com Assinatura Digital</option>
+                                <option value="contatos">Contatos Úteis</option>
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="law-saudacao">Saudação</label>
+                            <select id="law-saudacao" class="form-control">
+                                <option value="Ilustre Advogado ou Advogada">Ilustre Advogado ou Advogada</option>
+                                <option value="Ilustre Advogado">Ilustre Advogado</option>
+                                <option value="Ilustre Advogada">Ilustre Advogada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="law-solicitante">Solicitante (Opcional)</label>
+                            <input type="text" id="law-solicitante" class="form-control" placeholder="Digite o nome do solicitante">
+                        </div>
+                        <div id="lawyer-dynamic-fields">
+                            <div class="form-group">
+                                <label for="law-nome">Nome</label>
+                                <input type="text" id="law-nome" class="form-control" placeholder="Digite o nome do advogado">
+                            </div>
+                            <div class="form-group">
+                                <label for="law-oab">OAB Nº</label>
+                                <input type="text" id="law-oab" class="form-control" placeholder="Digite o número da OAB">
+                            </div>
+                            <div class="form-group">
+                                <label for="law-uf">UF Seccional</label>
+                                <input type="text" id="law-uf" class="form-control" placeholder="Digite a UF seccional">
+                            </div>
+                            <div class="form-group">
+                                <label>Abrangência</label>
+                                <div class="checkbox-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="law-grau1">
+                                        <label for="law-grau1">1º Grau</label>
+                                    </div>
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="law-grau2">
+                                        <label for="law-grau2">2º Grau</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="law-assinatura">Assinatura</label>
+                            <select id="law-assinatura" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Anderson Vale">Anderson Vale</option>
+                                <option value="Alexandre Penha">Alexandre Penha</option>
+                                <option value="Bruno Silva">Bruno Silva</option>
+                                <option value="Caio Batista">Caio Batista</option>
+                                <option value="Carlos Eduardo">Carlos Eduardo</option>
+                                <option value="Diego Leal">Diego Leal</option>
+                                <option value="Enoc Thyêgo">Enoc Thyêgo</option>
+                                <option value="Fábio Louzeiro">Fábio Louzeiro</option>
+                                <option value="Luan Pinheiro">Luan Pinheiro</option>
+                                <option value="Tamires Almeida">Tamires Almeida</option>
+                                <option value="Valmir Neto">Valmir Neto</option>
+                                <option value="Victor Diniz">Victor Diniz</option>
+                                <option value="Romario Silva">Romario Silva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem Gerada</label>
+                            <div class="editor-container">
+                                <div class="editor-toolbar">
+                                    <button class="editor-btn" id="law-bold" title="Negrito"><i class="fas fa-bold"></i></button>
+                                    <button class="editor-btn" id="law-italic" title="Itálico"><i class="fas fa-italic"></i></button>
+                                    <button class="editor-btn" id="law-underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                                    <button class="editor-btn" id="law-link" title="Inserir Link"><i class="fas fa-link"></i></button>
+                                    <button class="editor-btn" id="law-ul" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                    <button class="editor-btn" id="law-ol" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                </div>
+                                <div id="law-mensagem" class="editor-content" contenteditable="true"></div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="generateLawMessage()">
+                                <i class="fas fa-magic"></i> Gerar
+                            </button>
+                            <button class="btn btn-success" onclick="copyLawMessage()">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn btn-danger" onclick="clearLawFields()">
+                                <i class="fas fa-trash-alt"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="juizo" class="tab-content">
+                        <div class="form-group">
+                            <label for="jui-ticket">Número do Ticket (Opcional)</label>
+                            <input type="text" id="jui-ticket" class="form-control" placeholder="Digite o número do ticket">
+                            <div class="shortcut-hint">Pressione Ctrl+K para criar um link com o texto selecionado</div>
+                        </div>
+                         <div class="form-group">
+                            <label for="jui-saudacao">Saudação</label>
+                            <select id="jui-saudacao" class="form-control">
+                                <option value="Prezado ou prezada">Prezado ou prezada</option>
+                                <option value="Prezado">Prezado</option>
+                                <option value="Prezada">Prezada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="jui-solicitante">Solicitante</label>
+                            <input type="text" id="jui-solicitante" class="form-control" placeholder="Digite o nome do solicitante">
+                        </div>
+                        <div class="form-group">
+                            <label for="jui-assinatura">Assinatura</label>
+                            <select id="jui-assinatura" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Anderson Vale">Anderson Vale</option>
+                                <option value="Alexandre Penha">Alexandre Penha</option>
+                                <option value="Bruno Silva">Bruno Silva</option>
+                                <option value="Caio Batista">Caio Batista</option>
+                                <option value="Carlos Eduardo">Carlos Eduardo</option>
+                                <option value="Diego Leal">Diego Leal</option>
+                                <option value="Enoc Thyêgo">Enoc Thyêgo</option>
+                                <option value="Fábio Louzeiro">Fábio Louzeiro</option>
+                                <option value="Luan Pinheiro">Luan Pinheiro</option>
+                                <option value="Tamires Almeida">Tamires Almeida</option>
+                                <option value="Valmir Neto">Valmir Neto</option>
+                                <option value="Victor Diniz">Victor Diniz</option>
+                                <option value="Romario Silva">Romario Silva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem Gerada</label>
+                            <div class="editor-container">
+                                <div class="editor-toolbar">
+                                    <button class="editor-btn" id="jui-bold" title="Negrito"><i class="fas fa-bold"></i></button>
+                                    <button class="editor-btn" id="jui-italic" title="Itálico"><i class="fas fa-italic"></i></button>
+                                    <button class="editor-btn" id="jui-underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                                    <button class="editor-btn" id="jui-link" title="Inserir Link"><i class="fas fa-link"></i></button>
+                                    <button class="editor-btn" id="jui-ul" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                    <button class="editor-btn" id="jui-ol" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                </div>
+                                <div id="jui-mensagem" class="editor-content" contenteditable="true"></div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="generateJuiMessage()">
+                                <i class="fas fa-magic"></i> Gerar
+                            </button>
+                            <button class="btn btn-success" onclick="copyJuiMessage()">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn btn-danger" onclick="clearJuiFields()">
+                                <i class="fas fa-trash-alt"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="perfis" class="tab-content">
+                        <div class="form-group">
+                            <label for="per-ticket">Número do Ticket (Opcional)</label>
+                            <input type="text" id="per-ticket" class="form-control" placeholder="Digite o número do ticket">
+                            <div class="shortcut-hint">Pressione Ctrl+K para criar um link com o texto selecionado</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="per-saudacao">Saudação</label>
+                            <select id="per-saudacao" class="form-control">
+                                <option value="Prezado ou prezada">Prezado ou prezada</option>
+                                <option value="Prezado">Prezado</option>
+                                <option value="Prezada">Prezada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="per-solicitante">Solicitante (Opcional)</label>
+                            <input type="text" id="per-solicitante" class="form-control" placeholder="Digite o nome do solicitante">
+                        </div>
+                        <div class="form-group">
+                            <label for="per-nome">Nome do Usuário</label>
+                            <input type="text" id="per-nome" class="form-control" placeholder="Digite o nome">
+                        </div>
+                        <div class="form-group">
+                            <label for="per-perfil">Perfil</label>
+                            <select id="per-perfil" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Perito">Perito</option>
+                                <option value="Jus Postulandi">Jus Postulandi</option>
+                                <option value="Procurador">Procurador</option>
+                                <option value="Conciliador">Conciliador</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Abrangência</label>
+                            <div class="checkbox-group">
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="per-grau1">
+                                    <label for="per-grau1">1º Grau</label>
+                                </div>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="per-grau2">
+                                    <label for="per-grau2">2º Grau</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="per-assinatura">Assinatura</label>
+                            <select id="per-assinatura" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Anderson Vale">Anderson Vale</option>
+                                <option value="Alexandre Penha">Alexandre Penha</option>
+                                <option value="Bruno Silva">Bruno Silva</option>
+                                <option value="Caio Batista">Caio Batista</option>
+                                <option value="Carlos Eduardo">Carlos Eduardo</option>
+                                <option value="Diego Leal">Diego Leal</option>
+                                <option value="Enoc Thyêgo">Enoc Thyêgo</option>
+                                <option value="Fábio Louzeiro">Fábio Louzeiro</option>
+                                <option value="Luan Pinheiro">Luan Pinheiro</option>
+                                <option value="Tamires Almeida">Tamires Almeida</option>
+                                <option value="Valmir Neto">Valmir Neto</option>
+                                <option value="Victor Diniz">Victor Diniz</option>
+                                <option value="Romario Silva">Romario Silva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem Gerada</label>
+                            <div class="editor-container">
+                                <div class="editor-toolbar">
+                                    <button class="editor-btn" id="per-bold" title="Negrito"><i class="fas fa-bold"></i></button>
+                                    <button class="editor-btn" id="per-italic" title="Itálico"><i class="fas fa-italic"></i></button>
+                                    <button class="editor-btn" id="per-underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                                    <button class="editor-btn" id="per-link" title="Inserir Link"><i class="fas fa-link"></i></button>
+                                    <button class="editor-btn" id="per-ul" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                    <button class="editor-btn" id="per-ol" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                </div>
+                                <div id="per-mensagem" class="editor-content" contenteditable="true"></div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="generatePerMessage()">
+                                <i class="fas fa-magic"></i> Gerar
+                            </button>
+                            <button class="btn btn-success" onclick="copyPerMessage()">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn btn-danger" onclick="clearPerFields()">
+                                <i class="fas fa-trash-alt"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="processos" class="tab-content">
+                        <div class="form-group">
+                            <label for="pro-ticket">Número do Ticket (Opcional)</label>
+                            <input type="text" id="pro-ticket" class="form-control" placeholder="Digite o número do ticket">
+                            <div class="shortcut-hint">Pressione Ctrl+K para criar um link com o texto selecionado</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="pro-saudacao">Saudação</label>
+                            <select id="pro-saudacao" class="form-control">
+                                <option value="Prezado ou prezada">Prezado ou prezada</option>
+                                <option value="Prezado">Prezado</option>
+                                <option value="Prezada">Prezada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pro-solicitante">Solicitante (Opcional)</label>
+                            <input type="text" id="pro-solicitante" class="form-control" placeholder="Digite o nome do solicitante">
+                        </div>
+                        <div class="form-group">
+                            <label for="pro-numero">Número do Processo</label>
+                            <input type="text" id="pro-numero" class="form-control" placeholder="Digite o número do processo">
+                        </div>
+                        <div class="form-group">
+                            <label for="pro-destino">Tarefa de Destino</label>
+                            <input type="text" id="pro-destino" class="form-control" placeholder="Digite a tarefa de destino">
+                        </div>
+                        <div class="form-group">
+                            <label for="pro-assinatura">Assinatura</label>
+                            <select id="pro-assinatura" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Anderson Vale">Anderson Vale</option>
+                                <option value="Alexandre Penha">Alexandre Penha</option>
+                                <option value="Bruno Silva">Bruno Silva</option>
+                                <option value="Caio Batista">Caio Batista</option>
+                                <option value="Carlos Eduardo">Carlos Eduardo</option>
+                                <option value="Diego Leal">Diego Leal</option>
+                                <option value="Enoc Thyêgo">Enoc Thyêgo</option>
+                                <option value="Fábio Louzeiro">Fábio Louzeiro</option>
+                                <option value="Luan Pinheiro">Luan Pinheiro</option>
+                                <option value="Tamires Almeida">Tamires Almeida</option>
+                                <option value="Valmir Neto">Valmir Neto</option>
+                                <option value="Victor Diniz">Victor Diniz</option>
+                                <option value="Romario Silva">Romario Silva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem Gerada</label>
+                            <div class="editor-container">
+                                <div class="editor-toolbar">
+                                    <button class="editor-btn" id="pro-bold" title="Negrito"><i class="fas fa-bold"></i></button>
+                                    <button class="editor-btn" id="pro-italic" title="Itálico"><i class="fas fa-italic"></i></button>
+                                    <button class="editor-btn" id="pro-underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                                    <button class="editor-btn" id="pro-link" title="Inserir Link"><i class="fas fa-link"></i></button>
+                                    <button class="editor-btn" id="pro-ul" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                    <button class="editor-btn" id="pro-ol" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                </div>
+                                <div id="pro-mensagem" class="editor-content" contenteditable="true"></div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="generateProMessage()">
+                                <i class="fas fa-magic"></i> Gerar
+                            </button>
+                            <button class="btn btn-success" onclick="copyProMessage()">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn btn-danger" onclick="clearProFields()">
+                                <i class="fas fa-trash-alt"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="competencia" class="tab-content">
+                        <div class="form-group">
+                            <label for="com-ticket">Número do Ticket (Opcional)</label>
+                            <input type="text" id="com-ticket" class="form-control" placeholder="Digite o número do ticket">
+                            <div class="shortcut-hint">Pressione Ctrl+K para criar um link com o texto selecionado</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="com-saudacao">Saudação</label>
+                            <select id="com-saudacao" class="form-control">
+                                <option value="Prezado ou prezada">Prezado ou prezada</option>
+                                <option value="Prezado">Prezado</option>
+                                <option value="Prezada">Prezada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="com-solicitante">Solicitante (Opcional)</label>
+                            <input type="text" id="com-solicitante" class="form-control" placeholder="Digite o nome do solicitante">
+                        </div>
+                        <div class="form-group">
+                            <label for="com-processo">Nº do Processo</label>
+                            <input type="text" id="com-processo" class="form-control" placeholder="Digite o número do processo">
+                        </div>
+                        <div class="form-group">
+                            <label for="com-competencia">Nova Competência</label>
+                            <input type="text" id="com-competencia" class="form-control" placeholder="Digite a nova competência">
+                        </div>
+                        <div class="form-group">
+                            <label for="com-assinatura">Assinatura</label>
+                            <select id="com-assinatura" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Anderson Vale">Anderson Vale</option>
+                                <option value="Alexandre Penha">Alexandre Penha</option>
+                                <option value="Bruno Silva">Bruno Silva</option>
+                                <option value="Caio Batista">Caio Batista</option>
+                                <option value="Carlos Eduardo">Carlos Eduardo</option>
+                                <option value="Diego Leal">Diego Leal</option>
+                                <option value="Enoc Thyêgo">Enoc Thyêgo</option>
+                                <option value="Fábio Louzeiro">Fábio Louzeiro</option>
+                                <option value="Luan Pinheiro">Luan Pinheiro</option>
+                                <option value="Tamires Almeida">Tamires Almeida</option>
+                                <option value="Valmir Neto">Valmir Neto</option>
+                                <option value="Victor Diniz">Victor Diniz</option>
+                                <option value="Romario Silva">Romario Silva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem Gerada</label>
+                            <div class="editor-container">
+                                <div class="editor-toolbar">
+                                    <button class="editor-btn" id="com-bold" title="Negrito"><i class="fas fa-bold"></i></button>
+                                    <button class="editor-btn" id="com-italic" title="Itálico"><i class="fas fa-italic"></i></button>
+                                    <button class="editor-btn" id="com-underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                                    <button class="editor-btn" id="com-link" title="Inserir Link"><i class="fas fa-link"></i></button>
+                                    <button class="editor-btn" id="com-ul" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                    <button class="editor-btn" id="com-ol" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                </div>
+                                <div id="com-mensagem" class="editor-content" contenteditable="true"></div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="generateComMessage()">
+                                <i class="fas fa-magic"></i> Gerar
+                            </button>
+                            <button class="btn btn-success" onclick="copyComMessage()">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn btn-danger" onclick="clearComFields()">
+                                <i class="fas fa-trash-alt"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="ticketN3" class="tab-content">
+                        <div class="form-group">
+                            <label for="ticN3-ticket">Número do Ticket (Opcional)</label>
+                            <input type="text" id="ticN3-ticket" class="form-control" placeholder="Digite o número do ticket">
+                            <div class="shortcut-hint">Pressione Ctrl+K para criar um link com o texto selecionado</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticN3-saudacao">Saudação</label>
+                            <select id="ticN3-saudacao" class="form-control">
+                                <option value="Prezado ou prezada">Prezado ou prezada</option>
+                                <option value="Prezado">Prezado</option>
+                                <option value="Prezada">Prezada</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticN3-solicitante">Solicitante</label>
+                            <input type="text" id="ticN3-solicitante" class="form-control" placeholder="Digite o nome do solicitante">
+                        </div>
+                        <div class="form-group">
+                            <label for="ticN3-assinatura">Assinatura</label>
+                            <select id="ticN3-assinatura" class="form-control">
+                                <option value="">Selecione...</option>
+                                <option value="Anderson Vale">Anderson Vale</option>
+                                <option value="Alexandre Penha">Alexandre Penha</option>
+                                <option value="Bruno Silva">Bruno Silva</option>
+                                <option value="Caio Batista">Caio Batista</option>
+                                <option value="Carlos Eduardo">Carlos Eduardo</option>
+                                <option value="Diego Leal">Diego Leal</option>
+                                <option value="Enoc Thyêgo">Enoc Thyêgo</option>
+                                <option value="Fábio Louzeiro">Fábio Louzeiro</option>
+                                <option value="Luan Pinheiro">Luan Pinheiro</option>
+                                <option value="Tamires Almeida">Tamires Almeida</option>
+                                <option value="Valmir Neto">Valmir Neto</option>
+                                <option value="Victor Diniz">Victor Diniz</option>
+                                <option value="Romario Silva">Romario Silva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem Gerada</label>
+                            <div class="editor-container">
+                                <div class="editor-toolbar">
+                                    <button class="editor-btn" id="ticN3-bold" title="Negrito"><i class="fas fa-bold"></i></button>
+                                    <button class="editor-btn" id="ticN3-italic" title="Itálico"><i class="fas fa-italic"></i></button>
+                                    <button class="editor-btn" id="ticN3-underline" title="Sublinhado"><i class="fas fa-underline"></i></button>
+                                    <button class="editor-btn" id="ticN3-link" title="Inserir Link"><i class="fas fa-link"></i></button>
+                                    <button class="editor-btn" id="ticN3-ul" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                    <button class="editor-btn" id="ticN3-ol" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                </div>
+                                <div id="ticN3-mensagem" class="editor-content" contenteditable="true"></div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="generateTicN3Message()">
+                                <i class="fas fa-magic"></i> Gerar
+                            </button>
+                            <button class="btn btn-success" onclick="copyTicN3Message()">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                            <button class="btn btn-danger" onclick="clearTicN3Fields()">
+                                <i class="fas fa-trash-alt"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="status-bar">
+                    <i class="fas fa-info-circle status-icon"></i>
+                    <span id="status-text">Pronto.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="notification" id="notification">
+        <div class="notification-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="notification-content">
+            <div class="notification-title">Sucesso</div>
+            <div class="notification-message">Operação realizada com sucesso.</div>
+        </div>
+        <button class="notification-close" onclick="hideNotification()">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <div class="modal" id="linkModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Inserir Link</h3>
+                <button class="modal-close" onclick="closeLinkModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="linkText">Texto do Link</label>
+                    <input type="text" id="linkText" class="form-control" placeholder="Digite o texto que será exibido">
+                </div>
+                <div class="form-group">
+                    <label for="linkUrl">URL</label>
+                    <input type="text" id="linkUrl" class="form-control" placeholder="https://exemplo.com">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" onclick="closeLinkModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="insertLink()">Inserir</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Variável global para armazenar o editor ativo
+        let activeEditor = null;
+
+        // Objeto centralizado com todos os modelos de mensagem
+        const modelos = {
+            servidor: {
+                padrao: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Conforme solicitado, foi realizada a inclusão do (s) perfil (perfis) {perfil} para {nome}, matrícula nº {matricula}, na unidade {unidade}, no sistema {grau} do TJMA.<br><br>Permanecemos à disposição para eventuais esclarecimentos e apoio adicional que se façam necessários.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`
+            },
+            magistrado: {
+                padrao: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Conforme solicitado e seguindo o disposto no documento {documento}, informo que foi realizada a habilitação do perfil para o magistrado {nome}, matrícula {matricula} na unidade {unidade}, no sistema {grau}.<br><br>Permanecemos à disposição para eventuais esclarecimentos e apoio adicional que se façam necessários.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`
+            },
+            advogado: {
+                cadastro: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Conforme solicitado, foi regularizado o cadastro do usuário identificado como {nome}, OAB {oab}/{uf}, no {grau} do TJMA.<br><br><b>Observação</b>: Se encontrar dificuldades no acesso com o certificado digital, recomendamos que tente acessar primeiramente com seu CPF. Para isso, solicite uma nova senha através da opção "Solicitar nova senha". Após conseguir acessar com o CPF, tente novamente utilizar o certificado digital.<br><br><b>Importante</b>: A senha de acesso via CPF não é a mesma senha do certificado digital (token).<br><br>Permanecemos à disposição para eventuais esclarecimentos e apoio adicional que se façam necessários.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`,
+                assinatura: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Para solucionar problemas com a assinatura digital no PJe, sugerimos os seguintes passos:<br><br>1. Verifique se o certificado digital está instalado corretamente no navegador.<br>2. Certifique-se de que o token está conectado e reconhecido pelo sistema.<br>3. Tente acessar o sistema usando o CPF como login, solicitando uma nova senha, se necessário.<br>4. Após acessar com CPF, tente novamente utilizar o certificado.<br><br>Caso o problema persista, entre em contato com nossa Central de Atendimento.<br><br>Permanecemos à disposição.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`,
+                contatos: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Segue abaixo os canais de atendimento disponíveis para suporte ao sistema PJe:<br><br><b>Central de Atendimento de Informática:</b><br>Telefone: (98) 2055-2055<br>E-mail: glpi@tjma.jus.br<br><br><b>Horário de Atendimento:</b><br>Segunda a Sexta, das 8h às 18h.<br><br>Para solicitações urgentes, por favor, ligue para a Central.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`
+            },
+            juizo: {
+                padrao: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Informamos que a inserção de perfil foi efetuada com sucesso, de acordo com RESOLUÇÃO 39/2023 e PORTARIA-GP 876/2018.<br><br>PERFIL: Juízo deprecante / Juízo Deprecante<br><br>Manual de como cadastrar precatória:<br><a href="https://drive.google.com/file/d/1Fb3uvLeVmgF6krDzW4bdzLuiHkFE8X1b/view?usp=sharing" target="_blank">https://drive.google.com/file/d/1Fb3uvLeVmgF6krDzW4bdzLuiHkFE8X1b/view?usp=sharing</a><br><br>RESOL-GP 902023 - Recebimento Precatorias outros Tribunais:<br><a href="https://drive.google.com/file/d/1MtNpztn_apWTlMB5gt0CxcHE174iD0JV/view?usp=drive_link" target="_blank">https://drive.google.com/file/d/1MtNpztn_apWTlMB5gt0CxcHE174iD0JV/view?usp=drive_link</a><br><br>Permanecemos à disposição para eventuais esclarecimentos e apoio adicional que se façam necessários.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`
+            },
+            perfis: {
+                padrao: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Conforme solicitado, foi concedido o perfil {perfil} no {grau} para o usuário identificado como {nome}.<br><br>Permanecemos à disposição para eventuais esclarecimentos e apoio adicional que se façam necessários.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`
+            },
+            processos: {
+                padrao: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Conforme solicitado, o processo número {processo} foi movido para a tarefa {to}.<br><br>Permanecemos à disposição para eventuais esclarecimentos e apoio adicional que se façam necessários.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`
+            },
+            competencia: {
+                padrao: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Conforme solicitado, foi realizada a retificação da competência do processo nº {processo} para {competencia}.<br><br>Permanecemos à disposição para eventuais esclarecimentos e apoio adicional que se façam necessários.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`
+            },
+            ticketN3: {
+                padrao: `TicketPlaceholder<br><br>{saudacao_completa}<br><br>Gostaríamos de informar que sua solicitação está sendo analisada e está em processo de tratamento. Atualizações sobre o andamento da solicitação serão enviadas automaticamente pelo sistema de atendimento por meio do e-mail glpi@tjma.jus.br.<br><br>Por gentileza, verifique o recebimento das mensagens nas caixas de entrada ou spam.<br><br>A Central de Atendimento de Informática do TJMA está disponível pelo telefone (98) 2055-2055.<br><br>Estamos à disposição para eventuais dúvidas e esclarecimentos.<br><br>Atenciosamente,<br>{assinatura}<br>Analista de Suporte ao Sistema PJe`
+            }
+        };
+
+        // Função para inicializar a aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar os eventos de clique para as abas
+            setupTabEvents();
+            // Configurar os eventos de clique para o menu lateral
+            setupSidebarEvents();
+            // Configurar o botão de menu toggle para dispositivos móveis
+            setupMenuToggle();
+            // Configurar os botões do editor para cada aba
+            setupEditorButtons();
+            // Configurar eventos de input para campos de ticket
+            setupTicketEvents();
+            // Configurar atalho de teclado Ctrl+K
+            setupKeyboardShortcuts();
+        });
+
+        // Função para configurar os eventos das abas
+        function setupTabEvents() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+                    // Remover a classe active de todas as abas e conteúdos
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    // Adicionar a classe active à aba clicada e ao conteúdo correspondente
+                    button.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    // Atualizar o menu lateral
+                    document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+                    document.querySelector(`.menu-item[data-tab="${tabId}"]`).classList.add('active');
+
+                    // Se a aba "Advogado" for ativada, atualiza o formulário
+                    if (tabId === 'advogado') {
+                        updateLawyerForm();
+                    }
+                });
+            });
+        }
+
+        // Função para configurar os eventos do menu lateral
+        function setupSidebarEvents() {
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const tabId = item.getAttribute('data-tab');
+                    // Remover a classe active de todos os itens do menu e conteúdos
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    // Adicionar a classe active ao item clicado e ao conteúdo correspondente
+                    item.classList.add('active');
+                    document.querySelector(`.tab-button[data-tab="${tabId}"]`).classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    // Fechar o menu lateral em dispositivos móveis
+                    if (window.innerWidth <= 768) {
+                        document.getElementById('sidebar').classList.remove('show');
+                    }
+
+                    // Se a aba "Advogado" for ativada, atualiza o formulário
+                    if (tabId === 'advogado') {
+                        updateLawyerForm();
+                    }
+                });
+            });
+        }
+
+        // Função para configurar o botão de menu toggle
+        function setupMenuToggle() {
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+            });
+        }
+
+        // Função para configurar os botões do editor
+        function setupEditorButtons() {
+            // Lista de prefixos para cada aba
+            const prefixes = ['srv', 'mag', 'law', 'jui', 'per', 'pro', 'com', 'ticN3'];
+            prefixes.forEach(prefix => {
+                // Configurar botão de negrito
+                document.getElementById(`${prefix}-bold`).addEventListener('click', () => {
+                    formatText('bold', prefix);
+                });
+                // Configurar botão de itálico
+                document.getElementById(`${prefix}-italic`).addEventListener('click', () => {
+                    formatText('italic', prefix);
+                });
+                // Configurar botão de sublinhado
+                document.getElementById(`${prefix}-underline`).addEventListener('click', () => {
+                    formatText('underline', prefix);
+                });
+                // Configurar botão de link
+                document.getElementById(`${prefix}-link`).addEventListener('click', () => {
+                    activeEditor = prefix;
+                    openLinkModal();
+                });
+                // Configurar botão de lista não ordenada
+                document.getElementById(`${prefix}-ul`).addEventListener('click', () => {
+                    formatText('insertUnorderedList', prefix);
+                });
+                // Configurar botão de lista ordenada
+                document.getElementById(`${prefix}-ol`).addEventListener('click', () => {
+                    formatText('insertOrderedList', prefix);
+                });
+                // Configurar foco no editor
+                document.getElementById(`${prefix}-mensagem`).addEventListener('focus', () => {
+                    activeEditor = prefix;
+                });
+            });
+        }
+
+        // Função para configurar eventos de input para campos de ticket
+        function setupTicketEvents() {
+            const prefixes = ['srv', 'mag', 'law', 'jui', 'per', 'pro', 'com', 'ticN3'];
+            prefixes.forEach(prefix => {
+                const ticketInput = document.getElementById(`${prefix}-ticket`);
+                ticketInput.addEventListener('input', function() {
+                    const ticketNumber = this.value.trim();
+                    if (ticketNumber) {
+                        updateTicketLink(prefix, ticketNumber);
+                    }
+                });
+            });
+        }
+
+        // Função para configurar atalhos de teclado
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', function(e) {
+                // Verifica se é Ctrl+K (ou Cmd+K no Mac)
+                if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    e.preventDefault();
+                    if (activeEditor) {
+                        const selection = window.getSelection();
+                        const selectedText = selection.toString().trim();
+                        if (selectedText) {
+                            // Preenche o campo "Texto do Link" com o texto selecionado
+                            document.getElementById('linkText').value = selectedText;
+                        }
+                        openLinkModal();
+                    }
+                }
+            });
+        }
+
+        // Função para atualizar o link do ticket na mensagem (CORRIGIDA)
+        function updateTicketLink(prefix, ticketNumber) {
+            const editor = document.getElementById(`${prefix}-mensagem`);
+            let currentContent = editor.innerHTML;
+            const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticketNumber}`;
+
+            // Remove qualquer espaço em branco extra no início
+            currentContent = currentContent.trim();
+
+            // Verifica se já existe um link de ticket na mensagem
+            const ticketPattern = /Ticket nº <a href="[^"]*" target="_blank">[^<]*<\/a>/;
+            if (ticketPattern.test(currentContent)) {
+                // Substitui o link existente
+                const newContent = currentContent.replace(ticketPattern, `Ticket nº <a href="${ticketLink}" target="_blank">${ticketNumber}</a>`);
+                editor.innerHTML = newContent;
+            } else {
+                // Verifica se a mensagem está vazia ou começa com "Ticket nº "
+                if (currentContent === '' || currentContent.startsWith('Ticket nº ')) {
+                    // Se a mensagem começa com "Ticket nº " mas não tem link, substitui
+                    const textPattern = /^Ticket nº \d+/;
+                    if (textPattern.test(currentContent)) {
+                        const newContent = currentContent.replace(textPattern, `Ticket nº <a href="${ticketLink}" target="_blank">${ticketNumber}</a>`);
+                        editor.innerHTML = newContent;
+                    } else if (currentContent === '') {
+                        // Se a mensagem está vazia, insere o link
+                        editor.innerHTML = `Ticket nº <a href="${ticketLink}" target="_blank">${ticketNumber}</a>`;
+                    }
+                } else {
+                    // Se a mensagem já tem conteúdo mas não começa com ticket, insere no início
+                    editor.innerHTML = `Ticket nº <a href="${ticketLink}" target="_blank">${ticketNumber}</a><br><br>${currentContent}`;
+                }
+            }
+        }
+
+        // Função para formatar texto no editor
+        function formatText(command, prefix) {
+            document.execCommand(command, false, null);
+            document.getElementById(`${prefix}-mensagem`).focus();
+        }
+
+        // Função para abrir o modal de link
+        function openLinkModal() {
+            document.getElementById('linkModal').classList.add('show');
+            document.getElementById('linkText').focus();
+        }
+
+        // Função para fechar o modal de link
+        function closeLinkModal() {
+            document.getElementById('linkModal').classList.remove('show');
+            document.getElementById('linkText').value = '';
+            document.getElementById('linkUrl').value = '';
+        }
+
+        // Função para inserir um link no editor
+        function insertLink() {
+            const text = document.getElementById('linkText').value;
+            const url = document.getElementById('linkUrl').value;
+            if (text && url) {
+                // Garantir que a URL tenha o protocolo
+                let formattedUrl = url;
+                if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+                    formattedUrl = 'https://' + formattedUrl;
+                }
+                // Salvar a seleção atual
+                const selection = window.getSelection();
+                const range = selection.getRangeAt(0);
+                // Criar um elemento de link
+                const link = document.createElement('a');
+                link.href = formattedUrl;
+                link.target = '_blank';
+                link.textContent = text;
+                // Inserir o link na seleção
+                range.deleteContents();
+                range.insertNode(link);
+                // Mover o cursor para depois do link
+                range.setStartAfter(link);
+                range.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                closeLinkModal();
+            } else {
+                showNotification('Erro', 'Preencha todos os campos do link.', true);
+            }
+        }
+
+        // Função para mostrar uma notificação
+        function showNotification(title, message, isError = false) {
+            const notification = document.getElementById('notification');
+            const notificationTitle = notification.querySelector('.notification-title');
+            const notificationMessage = notification.querySelector('.notification-message');
+            const notificationIcon = notification.querySelector('.notification-icon i');
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            if (isError) {
+                notification.classList.add('error');
+                notificationIcon.className = 'fas fa-exclamation-circle';
+            } else {
+                notification.classList.remove('error');
+                notificationIcon.className = 'fas fa-check-circle';
+            }
+            notification.classList.add('show');
+            setTimeout(() => {
+                hideNotification();
+            }, 3000);
+        }
+
+        // Função para esconder a notificação
+        function hideNotification() {
+            document.getElementById('notification').classList.remove('show');
+        }
+
+        // Função para atualizar a barra de status
+        function updateStatus(message) {
+            document.getElementById('status-text').textContent = message;
+            setTimeout(() => {
+                document.getElementById('status-text').textContent = 'Pronto.';
+            }, 3000);
+        }
+
+        // Função para obter o texto do grau
+        function getGrauText(g1, g2) {
+            if (g1 && g2) return "PJe 1º e 2º Grau";
+            if (g1) return "PJe 1º Grau";
+            if (g2) return "PJe 2º Grau";
+            return "PJe";
+        }
+        
+        // Função para obter a saudação completa
+        function getSaudacaoCompleta(saudacao, solicitante) {
+            solicitante = solicitante.trim();
+            return solicitante ? `${saudacao} ${solicitante},` : `${saudacao},`;
+        }
+
+
+        // Função para converter HTML para texto formatado (para cópia)
+        function htmlToFormattedText(html) {
+            // Criar um elemento temporário para manipular o HTML
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = html;
+            // Processar o conteúdo para manter a formatação básica
+            const text = tempDiv.innerText || tempDiv.textContent || '';
+            return text;
+        }
+
+        // Função para exportar todos os modelos
+        function exportAllTemplates() {
+            let exportContent = "=== MODELOS DE MENSAGEM PARA AUTOHOTKEY ===\n\n";
+            exportContent += "Utilize os placeholders como [NOME], [MATRICULA], [NUMERO_TICKET], etc.\n\n";
+
+            for (const categoria in modelos) {
+                exportContent += `=== CATEGORIA: ${categoria.toUpperCase()} ===\n`;
+                for (const subcategoria in modelos[categoria]) {
+                    const modelo = modelos[categoria][subcategoria];
+                    // Substitui placeholders por tags genéricas
+                    let modeloExport = modelo
+                        .replace(/\{([^}]+)\}/g, '[$1]')
+                        .replace(/TicketPlaceholder/g, 'Ticket nº [NUMERO_TICKET]');
+                    exportContent += `\n--- Subcategoria: ${subcategoria} ---\n${modeloExport}\n`;
+                }
+                exportContent += "\n";
+            }
+
+            // Cria um Blob e dispara o download
+            const blob = new Blob([exportContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'modelos_mensagens_pje_tjma.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showNotification('Sucesso', 'Modelos exportados com sucesso.');
+            updateStatus('✔ Modelos exportados.');
+        }
+
+        // Função para atualizar o formulário da aba Advogado com base na subcategoria
+        function updateLawyerForm() {
+            const subcategoria = document.getElementById('law-subcategoria').value;
+            const dynamicFieldsContainer = document.getElementById('lawyer-dynamic-fields');
+            // Campos básicos que sempre aparecem
+            let html = `
+                <div class="form-group">
+                    <label for="law-nome">Nome</label>
+                    <input type="text" id="law-nome" class="form-control" placeholder="Digite o nome do advogado">
+                </div>
+                <div class="form-group">
+                    <label for="law-oab">OAB Nº</label>
+                    <input type="text" id="law-oab" class="form-control" placeholder="Digite o número da OAB">
+                </div>
+                <div class="form-group">
+                    <label for="law-uf">UF Seccional</label>
+                    <input type="text" id="law-uf" class="form-control" placeholder="Digite a UF seccional">
+                </div>
+                <div class="form-group">
+                    <label>Abrangência</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="law-grau1">
+                            <label for="law-grau1">1º Grau</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="law-grau2">
+                            <label for="law-grau2">2º Grau</label>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            dynamicFieldsContainer.innerHTML = html;
+        }
+
+        // ===== FUNÇÕES ATUALIZADAS PARA USAR O OBJETO 'modelos' E TICKET OPCIONAL =====
+
+        // Funções para a aba SERVIDOR
+        function generateSrvMessage() {
+            const ticket = document.getElementById('srv-ticket').value.trim();
+            const saudacao = document.getElementById('srv-saudacao').value;
+            const solicitante = document.getElementById('srv-solicitante').value;
+            const nome = document.getElementById('srv-nome').value;
+            const matricula = document.getElementById('srv-matricula').value;
+            const unidade = document.getElementById('srv-unidade').value;
+            const perfil = document.getElementById('srv-perfil').value;
+            const g1 = document.getElementById('srv-grau1').checked;
+            const g2 = document.getElementById('srv-grau2').checked;
+            const assinatura = document.getElementById('srv-assinatura').value;
+
+            if (!nome || !matricula || !unidade || !perfil || !assinatura) {
+                showNotification('Erro', 'Preencha todos os campos obrigatórios.', true);
+                return;
+            }
+
+            const grau = getGrauText(g1, g2);
+            const saudacao_completa = getSaudacaoCompleta(saudacao, solicitante);
+            let cabecalhoTicket = '';
+            if (ticket) {
+                const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticket}`;
+                cabecalhoTicket = `Ticket nº <a href="${ticketLink}" target="_blank">${ticket}</a>`;
+            }
+
+            let mensagem = modelos.servidor.padrao
+                .replace('{saudacao_completa}', saudacao_completa)
+                .replace('{perfil}', perfil)
+                .replace('{nome}', nome)
+                .replace('{matricula}', matricula)
+                .replace('{unidade}', unidade)
+                .replace('{grau}', grau)
+                .replace('{assinatura}', assinatura)
+                .replace('TicketPlaceholder', cabecalhoTicket);
+
+            // Se não houver ticket, remove a linha vazia extra
+            if (!ticket) {
+                mensagem = mensagem.replace('TicketPlaceholder<br><br>', '');
+            }
+
+            document.getElementById('srv-mensagem').innerHTML = mensagem;
+            updateStatus('Mensagem (Servidor) gerada.');
+        }
+
+        function copySrvMessage() {
+            const mensagem = document.getElementById('srv-mensagem').innerHTML;
+            if (!mensagem) {
+                showNotification('Erro', 'Não há mensagem para copiar.', true);
+                return;
+            }
+            copyToClipboard(mensagem, 'Servidor');
+        }
+
+        function clearSrvFields() {
+            document.getElementById('srv-ticket').value = '';
+            document.getElementById('srv-saudacao').value = 'Prezado ou prezada';
+            document.getElementById('srv-solicitante').value = '';
+            document.getElementById('srv-nome').value = '';
+            document.getElementById('srv-matricula').value = '';
+            document.getElementById('srv-unidade').value = '';
+            document.getElementById('srv-perfil').value = '';
+            document.getElementById('srv-grau1').checked = false;
+            document.getElementById('srv-grau2').checked = false;
+            document.getElementById('srv-assinatura').value = '';
+            document.getElementById('srv-mensagem').innerHTML = '';
+            document.getElementById('srv-ticket').focus();
+            updateStatus('Campos (Servidor) limpos.');
+        }
+
+        // Funções para a aba MAGISTRADO
+        function generateMagMessage() {
+            const ticket = document.getElementById('mag-ticket').value.trim();
+            const saudacao = document.getElementById('mag-saudacao').value;
+            const solicitante = document.getElementById('mag-solicitante').value;
+            const documento = document.getElementById('mag-documento').value;
+            const nome = document.getElementById('mag-nome').value;
+            const matricula = document.getElementById('mag-matricula').value;
+            const unidade = document.getElementById('mag-unidade').value;
+            const g1 = document.getElementById('mag-grau1').checked;
+            const g2 = document.getElementById('mag-grau2').checked;
+            const assinatura = document.getElementById('mag-assinatura').value;
+
+            if (!documento || !nome || !matricula || !unidade || !assinatura) {
+                showNotification('Erro', 'Preencha todos os campos obrigatórios.', true);
+                return;
+            }
+
+            const grau = getGrauText(g1, g2);
+            const saudacao_completa = getSaudacaoCompleta(saudacao, solicitante);
+            let cabecalhoTicket = '';
+            if (ticket) {
+                const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticket}`;
+                cabecalhoTicket = `Ticket nº <a href="${ticketLink}" target="_blank">${ticket}</a>`;
+            }
+
+            let mensagem = modelos.magistrado.padrao
+                .replace('{saudacao_completa}', saudacao_completa)
+                .replace('{documento}', documento)
+                .replace('{nome}', nome)
+                .replace('{matricula}', matricula)
+                .replace('{unidade}', unidade)
+                .replace('{grau}', grau)
+                .replace('{assinatura}', assinatura)
+                .replace('TicketPlaceholder', cabecalhoTicket);
+
+            if (!ticket) {
+                mensagem = mensagem.replace('TicketPlaceholder<br><br>', '');
+            }
+
+            document.getElementById('mag-mensagem').innerHTML = mensagem;
+            updateStatus('Mensagem (Magistrado) gerada.');
+        }
+
+        function copyMagMessage() {
+            const mensagem = document.getElementById('mag-mensagem').innerHTML;
+            if (!mensagem) {
+                showNotification('Erro', 'Não há mensagem para copiar.', true);
+                return;
+            }
+            copyToClipboard(mensagem, 'Magistrado');
+        }
+
+        function clearMagFields() {
+            document.getElementById('mag-ticket').value = '';
+            document.getElementById('mag-saudacao').value = 'Prezado ou prezada';
+            document.getElementById('mag-solicitante').value = '';
+            document.getElementById('mag-documento').value = '';
+            document.getElementById('mag-nome').value = '';
+            document.getElementById('mag-matricula').value = '';
+            document.getElementById('mag-unidade').value = '';
+            document.getElementById('mag-grau1').checked = false;
+            document.getElementById('mag-grau2').checked = false;
+            document.getElementById('mag-assinatura').value = '';
+            document.getElementById('mag-mensagem').innerHTML = '';
+            document.getElementById('mag-ticket').focus();
+            updateStatus('Campos (Magistrado) limpos.');
+        }
+
+        // Funções para a aba ADVOGADO (REESTRUTURADA)
+        function generateLawMessage() {
+            const ticket = document.getElementById('law-ticket').value.trim();
+            const saudacao = document.getElementById('law-saudacao').value;
+            const solicitante = document.getElementById('law-solicitante').value;
+            const nome = document.getElementById('law-nome').value;
+            const oab = document.getElementById('law-oab').value;
+            const uf = document.getElementById('law-uf').value;
+            const g1 = document.getElementById('law-grau1').checked;
+            const g2 = document.getElementById('law-grau2').checked;
+            const assinatura = document.getElementById('law-assinatura').value;
+            const subcategoria = document.getElementById('law-subcategoria').value;
+
+            if (!subcategoria) {
+                showNotification('Erro', 'Selecione uma subcategoria.', true);
+                return;
+            }
+
+            if (subcategoria !== 'contatos' && (!nome || !oab || !uf)) {
+                showNotification('Erro', 'Preencha todos os campos obrigatórios.', true);
+                return;
+            }
+
+            if (!assinatura) {
+                showNotification('Erro', 'Selecione uma assinatura.', true);
+                return;
+            }
+
+            const grau = getGrauText(g1, g2);
+            const saudacao_completa = getSaudacaoCompleta(saudacao, solicitante);
+            let cabecalhoTicket = '';
+            if (ticket) {
+                const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticket}`;
+                cabecalhoTicket = `Ticket nº <a href="${ticketLink}" target="_blank">${ticket}</a>`;
+            }
+
+            let mensagem = modelos.advogado[subcategoria]
+                .replace('{saudacao_completa}', saudacao_completa)
+                .replace('{nome}', nome || '')
+                .replace('{oab}', oab || '')
+                .replace('{uf}', uf || '')
+                .replace('{grau}', grau)
+                .replace('{assinatura}', assinatura)
+                .replace('TicketPlaceholder', cabecalhoTicket);
+
+            if (!ticket) {
+                mensagem = mensagem.replace('TicketPlaceholder<br><br>', '');
+            }
+
+            document.getElementById('law-mensagem').innerHTML = mensagem;
+            updateStatus('Mensagem (Advogado) gerada.');
+        }
+
+        function copyLawMessage() {
+            const mensagem = document.getElementById('law-mensagem').innerHTML;
+            if (!mensagem) {
+                showNotification('Erro', 'Não há mensagem para copiar.', true);
+                return;
+            }
+            copyToClipboard(mensagem, 'Advogado');
+        }
+
+        function clearLawFields() {
+            document.getElementById('law-ticket').value = '';
+            document.getElementById('law-saudacao').value = 'Ilustre Advogado ou Advogada';
+            document.getElementById('law-solicitante').value = '';
+            document.getElementById('law-assinatura').value = '';
+            document.getElementById('law-subcategoria').value = '';
+            document.getElementById('law-mensagem').innerHTML = '';
+            updateLawyerForm(); // Reseta o formulário dinâmico
+            document.getElementById('law-ticket').focus();
+            updateStatus('Campos (Advogado) limpos.');
+        }
+
+        // Funções para a aba JUÍZO DEPRECANTE
+        function generateJuiMessage() {
+            const ticket = document.getElementById('jui-ticket').value.trim();
+            const saudacao = document.getElementById('jui-saudacao').value;
+            const solicitante = document.getElementById('jui-solicitante').value;
+            const assinatura = document.getElementById('jui-assinatura').value;
+
+            if (!solicitante || !assinatura) {
+                showNotification('Erro', 'Preencha todos os campos obrigatórios.', true);
+                return;
+            }
+            
+            const saudacao_completa = getSaudacaoCompleta(saudacao, solicitante);
+            let cabecalhoTicket = '';
+            if (ticket) {
+                const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticket}`;
+                cabecalhoTicket = `Ticket nº <a href="${ticketLink}" target="_blank">${ticket}</a>`;
+            }
+
+            let mensagem = modelos.juizo.padrao
+                .replace('{saudacao_completa}', saudacao_completa)
+                .replace('{assinatura}', assinatura)
+                .replace('TicketPlaceholder', cabecalhoTicket);
+
+            if (!ticket) {
+                mensagem = mensagem.replace('TicketPlaceholder<br><br>', '');
+            }
+
+            document.getElementById('jui-mensagem').innerHTML = mensagem;
+            updateStatus('Mensagem (Juízo Deprecante) gerada.');
+        }
+
+        function copyJuiMessage() {
+            const mensagem = document.getElementById('jui-mensagem').innerHTML;
+            if (!mensagem) {
+                showNotification('Erro', 'Não há mensagem para copiar.', true);
+                return;
+            }
+            copyToClipboard(mensagem, 'Juízo Deprecante');
+        }
+
+        function clearJuiFields() {
+            document.getElementById('jui-ticket').value = '';
+            document.getElementById('jui-saudacao').value = 'Prezado ou prezada';
+            document.getElementById('jui-solicitante').value = '';
+            document.getElementById('jui-assinatura').value = '';
+            document.getElementById('jui-mensagem').innerHTML = '';
+            document.getElementById('jui-ticket').focus();
+            updateStatus('Campos (Juízo Deprecante) limpos.');
+        }
+
+        // Funções para a aba OUTROS PERFIS
+        function generatePerMessage() {
+            const ticket = document.getElementById('per-ticket').value.trim();
+            const saudacao = document.getElementById('per-saudacao').value;
+            const solicitante = document.getElementById('per-solicitante').value;
+            const nome = document.getElementById('per-nome').value;
+            const perfil = document.getElementById('per-perfil').value;
+            const g1 = document.getElementById('per-grau1').checked;
+            const g2 = document.getElementById('per-grau2').checked;
+            const assinatura = document.getElementById('per-assinatura').value;
+
+            if (!nome || !perfil || !assinatura) {
+                showNotification('Erro', 'Preencha todos os campos obrigatórios.', true);
+                return;
+            }
+
+            const grau = getGrauText(g1, g2);
+            const saudacao_completa = getSaudacaoCompleta(saudacao, solicitante);
+            let cabecalhoTicket = '';
+            if (ticket) {
+                const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticket}`;
+                cabecalhoTicket = `Ticket nº <a href="${ticketLink}" target="_blank">${ticket}</a>`;
+            }
+
+            let mensagem = modelos.perfis.padrao
+                .replace('{saudacao_completa}', saudacao_completa)
+                .replace('{perfil}', perfil)
+                .replace('{nome}', nome)
+                .replace('{grau}', grau)
+                .replace('{assinatura}', assinatura)
+                .replace('TicketPlaceholder', cabecalhoTicket);
+
+            if (!ticket) {
+                mensagem = mensagem.replace('TicketPlaceholder<br><br>', '');
+            }
+
+            document.getElementById('per-mensagem').innerHTML = mensagem;
+            updateStatus('Mensagem (Perfis) gerada.');
+        }
+
+        function copyPerMessage() {
+            const mensagem = document.getElementById('per-mensagem').innerHTML;
+            if (!mensagem) {
+                showNotification('Erro', 'Não há mensagem para copiar.', true);
+                return;
+            }
+            copyToClipboard(mensagem, 'Perfis');
+        }
+
+        function clearPerFields() {
+            document.getElementById('per-ticket').value = '';
+            document.getElementById('per-saudacao').value = 'Prezado ou prezada';
+            document.getElementById('per-solicitante').value = '';
+            document.getElementById('per-nome').value = '';
+            document.getElementById('per-perfil').value = '';
+            document.getElementById('per-grau1').checked = false;
+            document.getElementById('per-grau2').checked = false;
+            document.getElementById('per-assinatura').value = '';
+            document.getElementById('per-mensagem').innerHTML = '';
+            document.getElementById('per-ticket').focus();
+            updateStatus('Campos (Perfis) limpos.');
+        }
+
+        // Funções para a aba PROCESSOS
+        function generateProMessage() {
+            const ticket = document.getElementById('pro-ticket').value.trim();
+            const saudacao = document.getElementById('pro-saudacao').value;
+            const solicitante = document.getElementById('pro-solicitante').value;
+            const processo = document.getElementById('pro-numero').value;
+            // REMOVIDO: const from = document.getElementById('pro-origem').value;
+            const to = document.getElementById('pro-destino').value;
+            const assinatura = document.getElementById('pro-assinatura').value;
+
+            if (!processo || !to || !assinatura) {
+                showNotification('Erro', 'Preencha todos os campos obrigatórios.', true);
+                return;
+            }
+            
+            const saudacao_completa = getSaudacaoCompleta(saudacao, solicitante);
+            let cabecalhoTicket = '';
+            if (ticket) {
+                const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticket}`;
+                cabecalhoTicket = `Ticket nº <a href="${ticketLink}" target="_blank">${ticket}</a>`;
+            }
+
+            let mensagem = modelos.processos.padrao
+                .replace('{saudacao_completa}', saudacao_completa)
+                .replace('{processo}', processo)
+                .replace('{to}', to)
+                .replace('{assinatura}', assinatura)
+                .replace('TicketPlaceholder', cabecalhoTicket);
+
+            if (!ticket) {
+                mensagem = mensagem.replace('TicketPlaceholder<br><br>', '');
+            }
+
+            document.getElementById('pro-mensagem').innerHTML = mensagem;
+            updateStatus('Mensagem (Processos) gerada.');
+        }
+
+        function copyProMessage() {
+            const mensagem = document.getElementById('pro-mensagem').innerHTML;
+            if (!mensagem) {
+                showNotification('Erro', 'Não há mensagem para copiar.', true);
+                return;
+            }
+            copyToClipboard(mensagem, 'Processos');
+        }
+
+        function clearProFields() {
+            document.getElementById('pro-ticket').value = '';
+            document.getElementById('pro-saudacao').value = 'Prezado ou prezada';
+            document.getElementById('pro-solicitante').value = '';
+            document.getElementById('pro-numero').value = '';
+            // REMOVIDO: document.getElementById('pro-origem').value = '';
+            document.getElementById('pro-destino').value = '';
+            document.getElementById('pro-assinatura').value = '';
+            document.getElementById('pro-mensagem').innerHTML = '';
+            document.getElementById('pro-ticket').focus();
+            updateStatus('Campos (Processos) limpos.');
+        }
+
+        // Funções para a aba COMPETÊNCIA
+        function generateComMessage() {
+            const ticket = document.getElementById('com-ticket').value.trim();
+            const saudacao = document.getElementById('com-saudacao').value;
+            const solicitante = document.getElementById('com-solicitante').value;
+            const processo = document.getElementById('com-processo').value;
+            const competencia = document.getElementById('com-competencia').value;
+            const assinatura = document.getElementById('com-assinatura').value;
+
+            if (!processo || !competencia || !assinatura) {
+                showNotification('Erro', 'Preencha todos os campos obrigatórios.', true);
+                return;
+            }
+
+            const saudacao_completa = getSaudacaoCompleta(saudacao, solicitante);
+            let cabecalhoTicket = '';
+            if (ticket) {
+                const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticket}`;
+                cabecalhoTicket = `Ticket nº <a href="${ticketLink}" target="_blank">${ticket}</a>`;
+            }
+
+            let mensagem = modelos.competencia.padrao
+                .replace('{saudacao_completa}', saudacao_completa)
+                .replace('{processo}', processo)
+                .replace('{competencia}', competencia)
+                .replace('{assinatura}', assinatura)
+                .replace('TicketPlaceholder', cabecalhoTicket);
+
+            if (!ticket) {
+                mensagem = mensagem.replace('TicketPlaceholder<br><br>', '');
+            }
+
+            document.getElementById('com-mensagem').innerHTML = mensagem;
+            updateStatus('Mensagem (Competência) gerada.');
+        }
+
+        function copyComMessage() {
+            const mensagem = document.getElementById('com-mensagem').innerHTML;
+            if (!mensagem) {
+                showNotification('Erro', 'Não há mensagem para copiar.', true);
+                return;
+            }
+            copyToClipboard(mensagem, 'Competência');
+        }
+
+        function clearComFields() {
+            document.getElementById('com-ticket').value = '';
+            document.getElementById('com-saudacao').value = 'Prezado ou prezada';
+            document.getElementById('com-solicitante').value = '';
+            document.getElementById('com-processo').value = '';
+            document.getElementById('com-competencia').value = '';
+            document.getElementById('com-assinatura').value = '';
+            document.getElementById('com-mensagem').innerHTML = '';
+            document.getElementById('com-ticket').focus();
+            updateStatus('Campos (Competência) limpos.');
+        }
+
+        // Funções para a aba TICKET N3
+        function generateTicN3Message() {
+            const ticket = document.getElementById('ticN3-ticket').value.trim();
+            const saudacao = document.getElementById('ticN3-saudacao').value;
+            const solicitante = document.getElementById('ticN3-solicitante').value;
+            const assinatura = document.getElementById('ticN3-assinatura').value;
+
+            if (!solicitante || !assinatura) {
+                showNotification('Erro', 'Preencha todos os campos obrigatórios.', true);
+                return;
+            }
+            
+            const saudacao_completa = getSaudacaoCompleta(saudacao, solicitante);
+            let cabecalhoTicket = '';
+            if (ticket) {
+                const ticketLink = `https://atendimento.tjma.jus.br/front/ticket.form.php?id=${ticket}`;
+                cabecalhoTicket = `Ticket nº <a href="${ticketLink}" target="_blank">${ticket}</a>`;
+            }
+
+            let mensagem = modelos.ticketN3.padrao
+                .replace('{saudacao_completa}', saudacao_completa)
+                .replace('{assinatura}', assinatura)
+                .replace('TicketPlaceholder', cabecalhoTicket);
+
+            if (!ticket) {
+                mensagem = mensagem.replace('TicketPlaceholder<br><br>', '');
+            }
+
+            document.getElementById('ticN3-mensagem').innerHTML = mensagem;
+            updateStatus('Mensagem (Ticket N3) gerada.');
+        }
+
+        function copyTicN3Message() {
+            const mensagem = document.getElementById('ticN3-mensagem').innerHTML;
+            if (!mensagem) {
+                showNotification('Erro', 'Não há mensagem para copiar.', true);
+                return;
+            }
+            copyToClipboard(mensagem, 'Ticket N3');
+        }
+
+        function clearTicN3Fields() {
+            document.getElementById('ticN3-ticket').value = '';
+            document.getElementById('ticN3-saudacao').value = 'Prezado ou prezada';
+            document.getElementById('ticN3-solicitante').value = '';
+            document.getElementById('ticN3-assinatura').value = '';
+            document.getElementById('ticN3-mensagem').innerHTML = '';
+            document.getElementById('ticN3-ticket').focus();
+            updateStatus('Campos (Ticket N3) limpos.');
+        }
+
+        // Função auxiliar para copiar mensagem (reutilizável)
+        function copyToClipboard(mensagem, categoria) {
+            const blob = new Blob([mensagem], { type: 'text/html' });
+            const item = new ClipboardItem({ 'text/html': blob });
+            navigator.clipboard.write([item]).then(() => {
+                showNotification('Sucesso', 'Mensagem copiada com sucesso.');
+                updateStatus(`✔ Copiada (${categoria})`);
+            }).catch(err => {
+                // Fallback para texto simples se HTML não for suportado
+                const text = htmlToFormattedText(mensagem);
+                navigator.clipboard.writeText(text).then(() => {
+                    showNotification('Sucesso', 'Mensagem copiada como texto.');
+                    updateStatus(`✔ Copiada (${categoria})`);
+                }).catch(err => {
+                    showNotification('Erro', 'Erro ao copiar mensagem.', true);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
